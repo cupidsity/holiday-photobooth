@@ -9,7 +9,7 @@ import { BOOTH_NAME, PARTY_NAME, PARTY_YEAR } from '../lib/config'
 import { cssFilter, filterById, withExposure } from '../lib/filters'
 import { CaptionFace, PlacedSticker, StripOptions, renderStrip } from '../lib/render'
 import { CAPTURE_HEIGHT, CAPTURE_WIDTH, STRIP, bleedTop, drawCover } from '../lib/strip'
-import { canShareStrip, saveStrip, shareStrip } from '../lib/download'
+import { canShareStrip, downloadStrip, saveStrip, shareStrip } from '../lib/download'
 import '../styles/booth.css'
 
 type Phase = 'intro' | 'shoot' | 'develop' | 'edit'
@@ -263,8 +263,9 @@ export function Booth() {
     setBusy('saving')
     try {
       const canvas = await renderStrip(stripOptions)
-      await saveStrip(canvas)
-      setNote('saved to your downloads')
+      const savedTo = await saveStrip(canvas)
+      if (savedTo === 'photos') setNote('saved to your photos')
+      else if (savedTo === 'downloads') setNote('saved to your downloads')
     } catch {
       setNote('saving fell over, try again')
     } finally {
@@ -276,8 +277,9 @@ export function Booth() {
     setBusy('sharing')
     try {
       const canvas = await renderStrip(stripOptions)
-      const shared = await shareStrip(canvas, caption)
-      if (!shared) await saveStrip(canvas)
+      // a guest who backs out of the sheet meant to back out, so only a browser
+      // that cannot share at all falls back to a download
+      if ((await shareStrip(canvas, caption)) === 'unavailable') await downloadStrip(canvas)
     } catch {
       setNote('sharing fell over, try saving instead')
     } finally {
