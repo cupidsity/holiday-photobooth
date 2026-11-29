@@ -103,11 +103,14 @@ export function Invite({ onEnter }: { onEnter: () => void }) {
     // a portrait screen is the one case where the tree's own width is what
     // stops it being drawn bigger
     const portrait = window.innerHeight / window.innerWidth > 1.3
+    // the whole model is fitted by its widest point, so on a tall narrow screen
+    // the pile of presents is what decides the size. pulled in and slimmed, the
+    // tree is bound by its own height again and stands up the screen
     const tree = buildTree(
       TREE_HEIGHT,
       lightweight ? 0.62 : 1,
-      portrait ? 0.9 : 1,
-      portrait ? 0.41 : 0.46,
+      portrait ? 0.66 : 1,
+      portrait ? 0.36 : 0.46,
     )
     const snow = buildSnow(lightweight ? 70 : 150)
     const field = buildField(lightweight ? 260 : 620)

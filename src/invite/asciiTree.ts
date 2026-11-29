@@ -264,7 +264,9 @@ export function buildTree(height: number, density = 1, spread = 1, girth = 0.46)
     const angle = (box / 8) * Math.PI * 2 + 0.6
     // just clear of the skirt, or the lowest branches hide the whole pile
     const away = baseRadius * (0.95 + random() * 0.35) * spread
-    const wide = height * (0.075 + random() * 0.05)
+    // the parcels shrink as they are pulled in, so a tight pile stays a pile
+    // rather than a ring of boxes bigger than the skirt above it
+    const wide = height * (0.075 + random() * 0.05) * spread
     const tall = wide * (0.62 + random() * 0.4)
     const deep = wide * (0.72 + random() * 0.35)
     const yaw = random() * Math.PI
