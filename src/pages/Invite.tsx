@@ -405,9 +405,15 @@ export function Invite({ onEnter }: { onEnter: () => void }) {
 
     resize()
     frame = requestAnimationFrame(draw)
+    // watch the canvas itself: on a phone the space it gets can change after
+    // loading without the window ever firing a resize, and a canvas that isn't
+    // measured again has its old drawing stretched to fit
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
     window.addEventListener('resize', resize)
     return () => {
       cancelAnimationFrame(frame)
+      observer.disconnect()
       window.removeEventListener('resize', resize)
     }
   }, [])
