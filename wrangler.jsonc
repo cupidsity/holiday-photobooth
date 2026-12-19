@@ -1,0 +1,7 @@
+// cloudflare settings. vercel ignores this file.
+{
+  "name": "holiday-photobooth",
+  "compatibility_date": "2026-12-01",
+  // every page of the booth is index.html, the app picks the screen from the address
+  "assets": { "directory": "dist", "not_found_handling": "single-page-application" }
+}
