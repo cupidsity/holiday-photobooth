@@ -10,6 +10,7 @@ import { cssFilter, filterById, withExposure } from '../lib/filters'
 import { CaptionFace, PlacedSticker, StripOptions, renderStrip } from '../lib/render'
 import { CAPTURE_HEIGHT, CAPTURE_WIDTH, STRIP, bleedTop, drawCover } from '../lib/strip'
 import { canShareStrip, downloadStrip, saveStrip, shareStrip } from '../lib/download'
+import { countStrip } from '../lib/count'
 import '../styles/booth.css'
 
 type Phase = 'intro' | 'shoot' | 'develop' | 'edit'
@@ -264,6 +265,7 @@ export function Booth() {
     try {
       const canvas = await renderStrip(stripOptions)
       const savedTo = await saveStrip(canvas)
+      if (savedTo !== 'cancelled') countStrip()
       if (savedTo === 'photos') setNote('saved to your photos')
       else if (savedTo === 'downloads') setNote('saved to your downloads')
     } catch {
@@ -279,7 +281,9 @@ export function Booth() {
       const canvas = await renderStrip(stripOptions)
       // a guest who backs out of the sheet meant to back out, so only a browser
       // that cannot share at all falls back to a download
-      if ((await shareStrip(canvas, caption)) === 'unavailable') await downloadStrip(canvas)
+      const shared = await shareStrip(canvas, caption)
+      if (shared === 'unavailable') await downloadStrip(canvas)
+      if (shared !== 'cancelled') countStrip()
     } catch {
       setNote('sharing fell over, try saving instead')
     } finally {
