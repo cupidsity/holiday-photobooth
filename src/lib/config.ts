@@ -1,12 +1,10 @@
-// the url the invite qr code points at. set VITE_BOOTH_URL in vercel so the
-// tree encodes the real deployment, or pass ?url= when testing locally.
-const FALLBACK_BOOTH_URL = 'https://holiday-photobooth.vercel.app'
-
+// the url the invite qr code points at: the address the booth is open on, so it follows the site
+// wherever it's hosted. VITE_BOOTH_URL or ?url= can point it somewhere else, like when testing locally
 export function boothUrl(): string {
   const fromQuery = new URLSearchParams(window.location.search).get('url')
   if (fromQuery) return fromQuery
   const fromEnv = import.meta.env.VITE_BOOTH_URL as string | undefined
-  return fromEnv || FALLBACK_BOOTH_URL
+  return fromEnv || window.location.origin
 }
 
 // the name of the booth itself, on the invite and in the app chrome
